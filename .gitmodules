@@ -1,0 +1,3 @@
+[submodule "github-copilot-svcs"]
+	path = github-copilot-svcs
+	url = git@github.com:xdlhzdh/github-copilot-svcs.git

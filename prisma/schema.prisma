@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                             String   @id @default(uuid())
+  name                           String
+  email                          String   @unique
+  isAuthenticated                Boolean  @default(false)
+  accessToken                    String?
+  accessTokenExpiredOn           DateTime?
+  delegatedAccessToken           String?
+  delegatedAccessTokenExpiredOn  DateTime?
+  delegatedIdToken               String?
+  lastLoginAt                    DateTime @default(now())
+
+  copilotUser                    CopilotUser?
+  settings                       Settings?
+}
+
+model CopilotUser {
+  id               String   @id @default(uuid())
+  email            String   @unique
+  githubToken      String   @unique
+  copilotToken     String   @unique
+  expiresAt        BigInt
+  refreshIn        BigInt
+
+  user             User     @relation(fields: [email], references: [email])
+}
+
+model Settings {
+  id                   String   @id @default(uuid())
+  email                String   @unique
+  preferredGPTSource   String   @default("Company GPT")
+  preferredLLMMode     String   @default("Claude Sonnet 4.5")
+
+  user                 User     @relation(fields: [email], references: [email])
+}
+
+enum ReviewStatusEnum {
+  Skipped
+  Passed
+  Risky
+}
+
+model Review {
+  id                  String   @id @default(uuid())
+  repoName            String
+  commitId            String
+  commitDate          DateTime
+  authorName          String
+  authorEmail         String
+  commitMessage       String
+  reviewStatus        ReviewStatusEnum
+  reviewReport        String?  @db.Text
+  reviewCommentsJson  Json?
+  totalCommentsNum    Int?
+  validCommentsNum    Int?
+  changeId            String
+
+  @@unique([repoName, commitId], name: "review_unique_constraint")
+
+  reviewFeedbacks     ReviewFeedback[]
+}
+
+model ReviewFeedback {
+  id                String   @id @default(uuid())
+  repoName          String
+  commitId          String
+  filePath          String
+  functionLocation  String
+  functionName      String
+  reviewComments    String
+  feedback          String?
+  additionalComment String?
+  feedbackDate      DateTime?
+
+  @@unique([repoName, commitId, filePath, functionLocation], name: "review_feedback_unique_constraint")
+
+  review            Review @relation(fields: [repoName, commitId], references: [repoName, commitId])
+}
+
+model LastCommit {
+  id       Int    @id @default(autoincrement())
+  repoName String @unique
+  commitId String
+}
+
+model Cache {
+  id    String    @id @default(uuid())
+  key   String    @unique
+  value String    @db.Text
+}

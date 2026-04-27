@@ -1,0 +1,118 @@
+services:
+  autoreview-db:
+    container_name: autoreview-db
+    image: postgres:${POSTGRES_VERSION:-16.2}-alpine
+    hostname: autoreview-db
+    restart: always
+    environment:
+      POSTGRES_DB: ${PGDATABASE:-autoreview}
+      POSTGRES_USER: ${PGUSER:-pguser}
+      POSTGRES_PASSWORD: ${PGPASSWORD:-pgpassword}
+      PGTZ: ${TZ:-Asia/Shanghai}
+      TZ: ${TZ:-Asia/Shanghai}
+    command: postgres -c 'max_connections=1000'
+    # Development mode, expose port 5432 to host
+    ports:
+      - "5439:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data:rw
+    networks:
+      - autoreview-network
+
+  autoreview-ui:
+    container_name: autoreview-ui
+    image: autoreview-ui:latest
+    extra_hosts:
+      - "github.com:140.82.121.3"
+      - "github-releases.githubusercontent.com:185.199.109.154"
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        HTTP_PROXY: ${http_proxy:-}
+        HTTPS_PROXY: ${https_proxy:-}
+        USER: ${DOCKER_USER}
+        UID: ${DOCKER_UID}
+        GID: ${DOCKER_GID}
+    hostname: autoreview-ui
+    restart: always
+    ports:
+      - "3009:3000"
+    user: "${DOCKER_UID}:${DOCKER_GID}"
+    environment:
+      # Connect to database using container name (bridge mode)
+      - DATABASE_URL=postgresql://${PGUSER:-pguser}:${PGPASSWORD:-pgpassword}@autoreview-db:5432/${PGDATABASE:-autoreview}
+      # 设置HOME目录为/appuser，避免访问/root
+      - HOME=/appuser
+      # 传递宿主机HOME路径用于SSH配置替换
+      - HOST_HOME=${HOME}
+      # Copilot service URL (backend only, use container name in Docker)
+      - COPILOT_SERVICE_URL=http://copilot-svcs:8081
+      - CONFLUENCE_USERNAME=${CONFLUENCE_USERNAME}
+      - CONFLUENCE_PASSWORD=${CONFLUENCE_PASSWORD}
+      - CONFLUENCE_ROOT_PAGE_ID=${CONFLUENCE_ROOT_PAGE_ID}
+      - GERRIT_USERNAME=${GERRIT_USERNAME}
+      - GERRIT_PASSWORD=${GERRIT_PASSWORD}
+      - GERRIT_URL=${GERRIT_URL}
+      - COMPANY_GPT_USERNAME=${COMPANY_GPT_USERNAME}
+      - COMPANY_GPT_PASSWORD=${COMPANY_GPT_PASSWORD}
+      - http_proxy=${http_proxy:-}
+      - https_proxy=${https_proxy:-}
+      - no_proxy=localhost,127.0.0.1,autoreview-ui,autoreview-db,copilot-svcs
+      - GIT_SSH_COMMAND=ssh -F /appuser/.ssh/config
+      - NEXT_PUBLIC_AZURE_CLIENT_ID=${NEXT_PUBLIC_AZURE_CLIENT_ID}
+      - NEXT_PUBLIC_AZURE_TENANT_ID=${NEXT_PUBLIC_AZURE_TENANT_ID}
+      - AZURE_CLIENT_SECRET=${AZURE_CLIENT_SECRET}
+      - CLIENT_SCOPE=${CLIENT_SCOPE}
+      - DELEGATED_SCOPE=${DELEGATED_SCOPE}
+      - DELEGATED_REDIRECT_URI=${DELEGATED_REDIRECT_URI}
+      - TZ=${TZ:-Asia/Shanghai}
+    volumes:
+      - ../repos:/repos:rw
+      - ../:/workspace:rw
+      - ~/.ssh:/tmp/host-ssh:ro
+      - ~/crontab_log:/appuser/crontab_log:rw
+    depends_on:
+      - autoreview-db
+      - copilot-svcs
+    networks:
+      - autoreview-network
+
+  copilot-svcs:
+    container_name: copilot-svcs
+    image: copilot-svcs:latest
+    extra_hosts:
+      - "github.com:140.82.121.3"
+      - "github-releases.githubusercontent.com:185.199.109.154"
+    build:
+      context: ./github-copilot-svcs
+      dockerfile: Dockerfile
+      args:
+        HTTP_PROXY: ${http_proxy:-}
+        HTTPS_PROXY: ${https_proxy:-}
+        VERSION: ${COPILOT_SVCS_VERSION:-docker}
+    hostname: copilot-svcs
+    restart: always
+    ports:
+      - "8081:8081"
+    environment:
+      - COPILOT_PORT=8081
+      - LOG_LEVEL=${COPILOT_LOG_LEVEL:-info}
+      - http_proxy=${http_proxy:-}
+      - https_proxy=${https_proxy:-}
+      - HTTP_PROXY=${http_proxy:-}
+      - HTTPS_PROXY=${https_proxy:-}
+      - no_proxy=localhost,127.0.0.1,autoreview-ui,autoreview-db,copilot-svcs
+      - NO_PROXY=localhost,127.0.0.1,autoreview-ui,autoreview-db,copilot-svcs
+      - TZ=${TZ:-Asia/Shanghai}
+      - AUTOREVIEW_UI_HOST=autoreview-ui
+    networks:
+      - autoreview-network
+
+networks:
+  autoreview-network:
+    driver: bridge
+
+volumes:
+  # Retain db-data even if the container is removed
+  db-data:

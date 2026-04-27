@@ -1,0 +1,23 @@
+<svg width="300" height="300" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+  <rect width="300" height="300" fill="white"></rect>
+
+  <!-- 主图标框（无三角尾巴） -->
+  <g transform="translate(75, 50)">
+    <rect width="150" height="180" rx="20" fill="#3B82F6"></rect>
+    
+    <!-- 文档图标 -->
+    <rect x="30" y="30" width="90" height="60" rx="6" fill="white"></rect>
+    <rect x="40" y="40" width="70" height="6" rx="3" fill="#3B82F6"></rect>
+    <rect x="40" y="54" width="50" height="6" rx="3" fill="#3B82F6"></rect>
+    <rect x="40" y="68" width="60" height="6" rx="3" fill="#3B82F6"></rect>
+
+    <!-- 对号 -->
+    <circle cx="115" cy="105" r="16" fill="#2563EB"></circle>
+    <path d="M108 105l5 5 9-10" stroke="white" stroke-width="3" fill="none" stroke-linecap="round"></path>
+
+    <!-- 内部文字 -->
+    <text x="75" y="160" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" fill="white">
+      Code Review
+    </text>
+  </g>
+</svg>

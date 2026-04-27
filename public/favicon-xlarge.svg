@@ -1,0 +1,15 @@
+<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <!-- 超大尺寸的代码审核图标 -->
+  <rect width="128" height="128" fill="#3B82F6" rx="16"></rect>
+  
+  <!-- 文档图标 -->
+  <rect x="24" y="32" width="80" height="56" rx="8" fill="white"></rect>
+  <rect x="32" y="40" width="64" height="6" rx="3" fill="#3B82F6"></rect>
+  <rect x="32" y="52" width="48" height="6" rx="3" fill="#3B82F6"></rect>
+  <rect x="32" y="64" width="56" height="6" rx="3" fill="#3B82F6"></rect>
+  <rect x="32" y="76" width="40" height="6" rx="3" fill="#3B82F6"></rect>
+
+  <!-- 对号 -->
+  <circle cx="96" cy="96" r="24" fill="#10B981"></circle>
+  <path d="M84 96l8 8 16-16" stroke="white" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>

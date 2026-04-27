@@ -1,0 +1,14 @@
+<svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+  <!-- 简化的代码审核图标 - 专为小尺寸优化 -->
+  <rect width="32" height="32" fill="#3B82F6" rx="4"></rect>
+  
+  <!-- 简化的文档图标 -->
+  <rect x="6" y="8" width="20" height="14" rx="2" fill="white"></rect>
+  <rect x="8" y="10" width="16" height="2" rx="1" fill="#3B82F6"></rect>
+  <rect x="8" y="13" width="12" height="2" rx="1" fill="#3B82F6"></rect>
+  <rect x="8" y="16" width="14" height="2" rx="1" fill="#3B82F6"></rect>
+
+  <!-- 大号对号 -->
+  <circle cx="24" cy="24" r="6" fill="#10B981"></circle>
+  <path d="M21 24l2 2 4-4" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
